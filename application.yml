@@ -1,0 +1,93 @@
+server:
+  port: 9999
+
+spring:
+  application:
+    name: "APIGateway"
+
+  cloud:
+    gateway:
+      server: # <-- NEW REQUIRED PREFIX
+        webflux: # <-- NEW REQUIRED PREFIX
+          routes:
+            - id: authentication-api
+              uri: lb://auth-service
+              predicates:
+                - Path=/api/auth/**
+
+            - id: user-api
+              uri: lb://user-service
+              predicates:
+                - Path=/api/user/**
+              filters:
+                - AuthenticationFilter
+
+            - id: usage-api
+              uri: lb://user-service
+              predicates:
+                - Path=/api/usage/**
+              filters:
+                - AuthenticationFilter
+
+            - id: billing-api
+              uri: lb://BILLING-SERVICE
+              predicates:
+                - Path=/api/billing/**
+              filters:
+                - AuthenticationFilter
+
+            - id: file-api
+              uri: lb://FILE-SERVICE
+              predicates:
+                - Path=/api/file/**
+              filters:
+                - AuthenticationFilter
+
+            - id: notification-api
+              uri: lb://NOTIFICATION-SERVICE
+              predicates:
+                - Path=/api/notify/**
+              filters:
+                - AuthenticationFilter
+
+            - id: project-api
+              uri: lb://PROJECT-SERVICE
+              predicates:
+                - Path=/api/project/**
+              filters:
+                - AuthenticationFilter
+
+          globalcors:
+            cors-configurations:
+              '[/**]': # Applies to all routes
+                allowedOrigins: "http://localhost:4200"
+                allowedMethods:
+                  - GET
+                  - POST
+                  - PUT
+                  - DELETE
+                  - OPTIONS
+                allowedHeaders: "*"
+                allowCredentials: true
+                maxAge: 3600
+
+  main:
+    web-application-type: reactive
+
+# ADDED: Auth-Service needs to register with Eureka so the API Gateway can find it
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    gateway:
+      enabled: true
+
+jwt:
+  secret-key: askjehwoiuh98382u43jier874ui43hfibjksdhiytcyrh378835hjbyy983498hj7834hdhdutehe382
